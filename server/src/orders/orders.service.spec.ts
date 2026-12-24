@@ -1,17 +1,43 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
+import { ErrorMessage } from '../common/error-messages';
+import { OrderStatus } from './entities/order.entity';
 import { OrdersService } from './orders.service';
 
 describe('OrdersService', () => {
   let service: OrdersService;
 
+  const mug = {
+    id: 1,
+    name: 'Coffee Mug',
+    price: '12.99',
+    stock: 10,
+  };
+
+  const manager = {
+    findOne: jest.fn(),
+    save: jest.fn(async (value) => value),
+    create: jest.fn((_entity, data) => data),
+  };
+
+  const dataSource = {
+    transaction: jest.fn((work) => work(manager)),
+    getRepository: jest.fn(),
+  };
+
   beforeEach(async () => {
+    jest.clearAllMocks();
+    dataSource.transaction.mockImplementation((work) => work(manager));
+    manager.save.mockImplementation(async (value) => value);
+    manager.create.mockImplementation((_entity, data) => data);
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrdersService,
         {
           provide: DataSource,
-          useValue: {},
+          useValue: dataSource,
         },
       ],
     }).compile();
@@ -19,7 +45,48 @@ describe('OrdersService', () => {
     service = module.get<OrdersService>(OrdersService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('creates an order using the database price and decrements stock', async () => {
+    manager.findOne.mockResolvedValue({ ...mug });
+
+    const order = await service.create({
+      items: [{ productId: 1, quantity: 2 }],
+    });
+
+    expect(order.status).toBe(OrderStatus.CONFIRMED);
+    expect(order.total).toBe('25.98');
+    expect(order.items[0]).toMatchObject({
+      quantity: 2,
+      unitPrice: '12.99',
+    });
+    expect(manager.save).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, stock: 8 }),
+    );
+  });
+
+  it('rejects orders that exceed stock', async () => {
+    manager.findOne.mockResolvedValue({ ...mug, stock: 1 });
+
+    await expect(
+      service.create({ items: [{ productId: 1, quantity: 5 }] }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    await expect(
+      service.create({ items: [{ productId: 1, quantity: 5 }] }),
+    ).rejects.toThrow(ErrorMessage.notEnoughStock('Coffee Mug'));
+  });
+
+  it('rejects a missing product', async () => {
+    manager.findOne.mockResolvedValue(null);
+
+    await expect(
+      service.create({ items: [{ productId: 99, quantity: 1 }] }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('rejects an empty cart', () => {
+    expect(() => service.create({ items: [] })).toThrow(
+      ErrorMessage.ORDER_ITEMS_MIN,
+    );
+    expect(dataSource.transaction).not.toHaveBeenCalled();
   });
 });

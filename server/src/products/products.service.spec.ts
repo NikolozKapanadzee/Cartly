@@ -1,33 +1,59 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
-import { ProductsService } from './products.service';
+import { NotFoundException } from '@nestjs/common';
+import { Repository } from 'typeorm';
+import { ErrorMessage } from '../common/error-messages';
 import { Product } from './entities/product.entity';
+import { ProductsService } from './products.service';
 
 describe('ProductsService', () => {
+  const repository = {
+    count: jest.fn().mockResolvedValue(1),
+    find: jest.fn(),
+    findOneBy: jest.fn(),
+    create: jest.fn((value) => value),
+    save: jest.fn(async (value) => value),
+    remove: jest.fn(),
+  };
+
   let service: ProductsService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        ProductsService,
-        {
-          provide: getRepositoryToken(Product),
-          useValue: {
-            count: jest.fn().mockResolvedValue(1),
-            find: jest.fn(),
-            findOneBy: jest.fn(),
-            create: jest.fn(),
-            save: jest.fn(),
-            remove: jest.fn(),
-          },
-        },
-      ],
-    }).compile();
-
-    service = module.get<ProductsService>(ProductsService);
+  beforeEach(() => {
+    jest.clearAllMocks();
+    repository.count.mockResolvedValue(1);
+    service = new ProductsService(
+      repository as unknown as Repository<Product>,
+    );
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('returns all products', async () => {
+    const products = [{ id: 1, name: 'Mug', price: '12.99', stock: 20 }];
+    repository.find.mockResolvedValue(products);
+
+    await expect(service.findAll()).resolves.toEqual(products);
+  });
+
+  it('creates a product with a decimal price string', async () => {
+    await service.create({
+      name: 'Mug',
+      description: 'Ceramic',
+      price: 12.9,
+      stock: 5,
+    });
+
+    expect(repository.create).toHaveBeenCalledWith({
+      name: 'Mug',
+      description: 'Ceramic',
+      price: '12.90',
+      stock: 5,
+    });
+    expect(repository.save).toHaveBeenCalled();
+  });
+
+  it('throws when a product is missing', async () => {
+    repository.findOneBy.mockResolvedValue(null);
+
+    await expect(service.findOne(99)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.findOne(99)).rejects.toThrow(
+      ErrorMessage.productNotFound(99),
+    );
   });
 });
