@@ -37,6 +37,7 @@ describe('ProductsService', () => {
       description: 'Ceramic',
       price: 12.9,
       stock: 5,
+      imageUrl: 'https://picsum.photos/id/30/400/400',
     });
 
     expect(repository.create).toHaveBeenCalledWith({
@@ -44,6 +45,7 @@ describe('ProductsService', () => {
       description: 'Ceramic',
       price: '12.90',
       stock: 5,
+      imageUrl: 'https://picsum.photos/id/30/400/400',
     });
     expect(repository.save).toHaveBeenCalled();
   });

@@ -18,6 +18,9 @@ export class Product {
   @Column({ type: 'int' })
   stock: number;
 
+  @Column({ default: 'https://picsum.photos/400/400' })
+  imageUrl: string;
+
   @OneToMany(() => OrderItem, (item) => item.product)
   orderItems: OrderItem[];
 }
