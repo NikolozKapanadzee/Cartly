@@ -12,24 +12,28 @@ const SEED_PRODUCTS: CreateProductDto[] = [
     description: 'Ceramic mug, 350ml',
     price: 12.99,
     stock: 20,
+    imageUrl: 'https://picsum.photos/id/30/400/400',
   },
   {
     name: 'T-Shirt',
     description: 'Unisex cotton tee',
     price: 24.5,
     stock: 15,
+    imageUrl: 'https://picsum.photos/id/1011/400/400',
   },
   {
     name: 'Sticker Pack',
     description: 'Set of 8 vinyl stickers',
     price: 4.99,
     stock: 50,
+    imageUrl: 'https://picsum.photos/id/20/400/400',
   },
   {
     name: 'Notebook',
     description: 'A5 dotted notebook',
     price: 9,
     stock: 8,
+    imageUrl: 'https://picsum.photos/id/24/400/400',
   },
 ];
 
@@ -90,6 +94,7 @@ export class ProductsService implements OnModuleInit {
       description: dto.description ?? '',
       price: dto.price.toFixed(2),
       stock: dto.stock,
+      imageUrl: dto.imageUrl,
     };
   }
 }

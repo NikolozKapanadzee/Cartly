@@ -6,6 +6,9 @@ export const ErrorMessage = {
   PRODUCT_PRICE_MIN: 'Price cannot be negative',
   PRODUCT_STOCK_INT: 'Stock must be an integer',
   PRODUCT_STOCK_MIN: 'Stock cannot be negative',
+  PRODUCT_IMAGE_URL_STRING: 'Image url must be a string',
+  PRODUCT_IMAGE_URL_REQUIRED: 'Image url must not be empty',
+  PRODUCT_IMAGE_URL: 'Image url must be a valid URL',
 
   ORDER_ITEMS_ARRAY: 'Items must be an array',
   ORDER_ITEMS_MIN: 'Order must contain at least one item',

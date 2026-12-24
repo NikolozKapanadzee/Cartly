@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUrl,
   Min,
 } from 'class-validator';
 import { ErrorMessage } from '../../common/error-messages';
@@ -30,4 +31,9 @@ export class CreateProductDto {
   @IsInt({ message: ErrorMessage.PRODUCT_STOCK_INT })
   @Min(0, { message: ErrorMessage.PRODUCT_STOCK_MIN })
   stock: number;
+
+  @IsString({ message: ErrorMessage.PRODUCT_IMAGE_URL_STRING })
+  @IsNotEmpty({ message: ErrorMessage.PRODUCT_IMAGE_URL_REQUIRED })
+  @IsUrl({}, { message: ErrorMessage.PRODUCT_IMAGE_URL })
+  imageUrl: string;
 }
