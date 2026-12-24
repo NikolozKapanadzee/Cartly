@@ -7,23 +7,27 @@ import {
   IsString,
   Min,
 } from 'class-validator';
+import { ErrorMessage } from '../../common/error-messages';
 
 export class CreateProductDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsString({ message: ErrorMessage.PRODUCT_NAME_STRING })
+  @IsNotEmpty({ message: ErrorMessage.PRODUCT_NAME_REQUIRED })
   name: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: ErrorMessage.PRODUCT_DESCRIPTION_STRING })
   description?: string;
 
   @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: ErrorMessage.PRODUCT_PRICE_NUMBER },
+  )
+  @Min(0, { message: ErrorMessage.PRODUCT_PRICE_MIN })
   price: number;
 
   @Type(() => Number)
-  @IsInt()
-  @Min(0)
+  @IsInt({ message: ErrorMessage.PRODUCT_STOCK_INT })
+  @Min(0, { message: ErrorMessage.PRODUCT_STOCK_MIN })
   stock: number;
 }

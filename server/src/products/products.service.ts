@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ErrorMessage } from '../common/error-messages';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Product } from './entities/product.entity';
@@ -9,25 +10,25 @@ const SEED_PRODUCTS: CreateProductDto[] = [
   {
     name: 'Coffee Mug',
     description: 'Ceramic mug, 350ml',
-    price: '12.99',
+    price: 12.99,
     stock: 20,
   },
   {
     name: 'T-Shirt',
     description: 'Unisex cotton tee',
-    price: '24.50',
+    price: 24.5,
     stock: 15,
   },
   {
     name: 'Sticker Pack',
     description: 'Set of 8 vinyl stickers',
-    price: '4.99',
+    price: 4.99,
     stock: 50,
   },
   {
     name: 'Notebook',
     description: 'A5 dotted notebook',
-    price: '9.00',
+    price: 9,
     stock: 8,
   },
 ];
@@ -42,12 +43,16 @@ export class ProductsService implements OnModuleInit {
   async onModuleInit() {
     const count = await this.productsRepository.count();
     if (count === 0) {
-      await this.productsRepository.save(SEED_PRODUCTS);
+      await this.productsRepository.save(
+        SEED_PRODUCTS.map((product) => this.toProduct(product)),
+      );
     }
   }
 
   create(createProductDto: CreateProductDto) {
-    const product = this.productsRepository.create(createProductDto);
+    const product = this.productsRepository.create(
+      this.toProduct(createProductDto),
+    );
     return this.productsRepository.save(product);
   }
 
@@ -58,14 +63,18 @@ export class ProductsService implements OnModuleInit {
   async findOne(id: number) {
     const product = await this.productsRepository.findOneBy({ id });
     if (!product) {
-      throw new NotFoundException(`Product ${id} not found`);
+      throw new NotFoundException(ErrorMessage.productNotFound(id));
     }
     return product;
   }
 
   async update(id: number, updateProductDto: UpdateProductDto) {
     const product = await this.findOne(id);
-    Object.assign(product, updateProductDto);
+    const { price, ...rest } = updateProductDto;
+    Object.assign(product, rest);
+    if (price !== undefined) {
+      product.price = price.toFixed(2);
+    }
     return this.productsRepository.save(product);
   }
 
@@ -73,5 +82,14 @@ export class ProductsService implements OnModuleInit {
     const product = await this.findOne(id);
     await this.productsRepository.remove(product);
     return product;
+  }
+
+  private toProduct(dto: CreateProductDto) {
+    return {
+      name: dto.name,
+      description: dto.description ?? '',
+      price: dto.price.toFixed(2),
+      stock: dto.stock,
+    };
   }
 }

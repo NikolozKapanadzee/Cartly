@@ -9,6 +9,7 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { Product } from '../products/entities/product.entity';
+import { ErrorMessage } from '../common/error-messages';
 
 @Injectable()
 export class OrdersService {
@@ -17,7 +18,7 @@ export class OrdersService {
   create(createOrderDto: CreateOrderDto) {
     const items = createOrderDto.items ?? [];
     if (items.length === 0) {
-      throw new BadRequestException('Order must contain at least one item');
+      throw new BadRequestException(ErrorMessage.ORDER_ITEMS_MIN);
     }
 
     return this.dataSource.transaction(async (manager) => {
@@ -26,7 +27,7 @@ export class OrdersService {
 
       for (const item of items) {
         if (item.quantity < 1) {
-          throw new BadRequestException('Quantity must be at least 1');
+          throw new BadRequestException(ErrorMessage.ORDER_QUANTITY_MIN);
         }
 
         const product = await manager.findOne(Product, {
@@ -35,12 +36,14 @@ export class OrdersService {
         });
 
         if (!product) {
-          throw new NotFoundException(`Product ${item.productId} not found`);
+          throw new NotFoundException(
+            ErrorMessage.productNotFound(item.productId),
+          );
         }
 
         if (item.quantity > product.stock) {
           throw new BadRequestException(
-            `Not enough stock for ${product.name}`,
+            ErrorMessage.notEnoughStock(product.name),
           );
         }
 
@@ -80,7 +83,7 @@ export class OrdersService {
       relations: { items: { product: true } },
     });
     if (!order) {
-      throw new NotFoundException(`Order ${id} not found`);
+      throw new NotFoundException(ErrorMessage.orderNotFound(id));
     }
     return order;
   }
