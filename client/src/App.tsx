@@ -3,6 +3,7 @@ import { CartProvider } from './cart/CartContext';
 import { AppLayout } from './layout/AppLayout';
 import { CartPage } from './pages/CartPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
           <Routes>
             <Route path="/" element={<CatalogPage />} />
             <Route path="/cart" element={<CartPage />} />
+            <Route path="/orders/:id" element={<OrderConfirmationPage />} />
           </Routes>
         </AppLayout>
       </CartProvider>
