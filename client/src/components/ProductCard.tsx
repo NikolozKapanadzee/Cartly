@@ -1,13 +1,18 @@
 import { useState } from 'react';
+import { useCart } from '../cart/useCart';
 import type { Product } from '../types/product';
+import { Button } from './Button';
 
 type ProductCardProps = {
   product: Product;
 };
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { items, addProduct } = useCart();
   const [imageFailed, setImageFailed] = useState(false);
+  const inCart = items.find((item) => item.productId === product.id);
   const outOfStock = product.stock === 0;
+  const atMax = inCart !== undefined && inCart.quantity >= product.stock;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
@@ -42,6 +47,19 @@ export function ProductCard({ product }: ProductCardProps) {
             {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
           </p>
         </div>
+        <Button
+          className="mt-3"
+          onClick={() => addProduct(product)}
+          disabled={outOfStock || atMax}
+        >
+          {outOfStock
+            ? 'Out of stock'
+            : atMax
+              ? 'Max in cart'
+              : inCart
+                ? 'Add another'
+                : 'Add to cart'}
+        </Button>
       </div>
     </article>
   );
