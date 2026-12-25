@@ -67,3 +67,24 @@ cp -n .env.example .env
 npm ci
 npm run dev
 ```
+
+## Server tests
+
+From the repository root, with Node.js and npm installed:
+
+```bash
+cd server
+npm ci
+npm test
+npm run test:e2e
+npm run test:integration
+```
+
+The unit tests and HTTP health check run without Docker. The integration
+suite requires Docker Compose v2. It builds the API and starts PostgreSQL 16
+in a separate Compose project with dynamically assigned local ports and a
+fresh volume. The regular store can stay running. No `.env` file is needed.
+
+The suite checks order persistence, price snapshots, stock updates, rollback,
+concurrent checkout and pagination. It removes the test containers and volume
+after the run, including when an assertion fails.
