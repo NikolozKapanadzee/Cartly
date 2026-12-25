@@ -2,15 +2,33 @@
 
 Mini e-commerce checkout: React (Vite) client + NestJS server.
 
-## Database (Docker)
+## Run the whole app with Docker
 
-Postgres runs in Docker. You do **not** need pgAdmin — TablePlus is enough.
+Start Docker Desktop (or Docker Engine with Compose v2). Stop any local Vite
+and NestJS processes using ports 5173 and 3000. From the repository root:
 
 ```bash
-docker compose up -d
+docker compose up -d --build --wait
 ```
 
-Connect in TablePlus:
+- Storefront: http://localhost:5173
+- API: http://localhost:3000
+- Swagger: http://localhost:3000/docs
+
+Docker builds the React app and serves it through NGINX, which forwards
+`/api/` requests to NestJS. No local Node installation or `.env` files are
+needed. A fresh database is empty. Use Swagger or Postman to add products
+with `POST /products`.
+
+Run `docker compose logs -f server` to inspect API logs. After code changes,
+rerun the startup command to rebuild. `docker compose down` stops the stack
+and keeps products and orders in the `postgres_data` volume.
+
+For port conflicts, set `CARTLY_CLIENT_PORT`, `CARTLY_API_PORT`, or
+`CARTLY_DB_PORT` in your shell before starting Compose. These change only
+the host ports. The default credentials below are for local development.
+
+### Connect with TablePlus
 
 | Field    | Value     |
 | -------- | --------- |
@@ -20,24 +38,32 @@ Connect in TablePlus:
 | Password | cartly    |
 | Database | cartly    |
 
-## Server
+## Local development with hot reload
+
+To run Vite and NestJS locally, stop the full stack first with `docker compose down`.
+Start just Postgres from the repository root:
+
+```bash
+docker compose up -d --wait db
+```
+
+Run the server and client in separate terminals. Copy the example files
+only on first setup.
+
+### Server
 
 ```bash
 cd server
-cp .env.example .env   # already created locally
-npm install
+cp -n .env.example .env
+npm ci
 npm run start:dev
 ```
 
-API: http://localhost:3000  
-Swagger UI: http://localhost:3000/docs
-
-## Client
+### Client
 
 ```bash
 cd client
-npm install
+cp -n .env.example .env
+npm ci
 npm run dev
 ```
-
-App: http://localhost:5173
