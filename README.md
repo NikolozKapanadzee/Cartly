@@ -29,7 +29,8 @@ npm install
 npm run start:dev
 ```
 
-API: http://localhost:3000
+API: http://localhost:3000  
+Swagger UI: http://localhost:3000/docs
 
 ## Client
 
