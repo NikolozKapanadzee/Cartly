@@ -1,4 +1,7 @@
 export const ErrorMessage = {
+  PAGE_INVALID: 'Page must be an integer between 1 and 2147483647',
+  LIMIT_INVALID: 'Limit must be an integer between 1 and 100',
+
   PRODUCT_NAME_STRING: 'Name must be a string',
   PRODUCT_NAME_REQUIRED: 'Name must not be empty',
   PRODUCT_DESCRIPTION_STRING: 'Description must be a string',

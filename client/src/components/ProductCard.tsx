@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useCart } from '../cart/useCart';
+import { InfoMessage } from '../messages/info-messages';
+import { SuccessMessage } from '../messages/success-messages';
 import type { Product } from '../types/product';
 import { Button } from './Button';
 
@@ -19,7 +21,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="aspect-square bg-stone-100">
         {imageFailed ? (
           <div className="flex h-full items-center justify-center text-sm text-stone-400">
-            No image
+            {InfoMessage.IMAGE_UNAVAILABLE}
           </div>
         ) : (
           <img
@@ -44,18 +46,21 @@ export function ProductCard({ product }: ProductCardProps) {
           <p
             className={`text-sm ${outOfStock ? 'text-red-600' : 'text-stone-500'}`}
           >
-            {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
+            {outOfStock ? InfoMessage.OUT_OF_STOCK : InfoMessage.inStock(product.stock)}
           </p>
         </div>
+        <span role="status" className="sr-only">
+          {inCart && SuccessMessage.inCart(product.name, inCart.quantity)}
+        </span>
         <Button
           className="mt-3"
           onClick={() => addProduct(product)}
           disabled={outOfStock || atMax}
         >
           {outOfStock
-            ? 'Out of stock'
+            ? InfoMessage.OUT_OF_STOCK
             : atMax
-              ? 'Max in cart'
+              ? InfoMessage.MAX_IN_CART
               : inCart
                 ? 'Add another'
                 : 'Add to cart'}

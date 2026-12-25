@@ -45,6 +45,25 @@ describe('OrdersService', () => {
     service = module.get<OrdersService>(OrdersService);
   });
 
+  it('paginates orders newest first and includes their product details', async () => {
+    const findAndCount = jest.fn().mockResolvedValue([[], 4]);
+    dataSource.getRepository.mockReturnValue({ findAndCount });
+
+    await expect(service.findAll({ page: 3, limit: 2 })).resolves.toEqual({
+      items: [],
+      page: 3,
+      limit: 2,
+      total: 4,
+      totalPages: 2,
+    });
+    expect(findAndCount).toHaveBeenCalledWith({
+      order: { id: 'DESC' },
+      relations: { items: { product: true } },
+      skip: 4,
+      take: 2,
+    });
+  });
+
   it('creates an order using the database price and decrements stock', async () => {
     manager.findOne.mockResolvedValue({ ...mug });
 

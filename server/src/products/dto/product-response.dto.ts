@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PageMetadataDto } from '../../common/pagination';
 
 export class ProductResponseDto {
   @ApiProperty({ example: 1 })
@@ -12,13 +13,19 @@ export class ProductResponseDto {
 
   @ApiProperty({
     example: '12.99',
-    description: 'Stored as a decimal string to avoid floating-point money errors',
+    description:
+      'Stored as a decimal string to avoid floating-point money errors',
   })
   price: string;
 
   @ApiProperty({ example: 20 })
   stock: number;
 
-  @ApiProperty({ example: 'https://picsum.photos/seed/coffee-mug/400/400' })
+  @ApiProperty({ format: 'uri' })
   imageUrl: string;
+}
+
+export class ProductPageDto extends PageMetadataDto {
+  @ApiProperty({ type: [ProductResponseDto] })
+  items: ProductResponseDto[];
 }

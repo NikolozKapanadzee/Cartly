@@ -18,7 +18,7 @@ export class Product {
   @Column({ type: 'int' })
   stock: number;
 
-  @Column({ default: 'https://picsum.photos/seed/cartly/400/400' })
+  @Column()
   imageUrl: string;
 
   @OneToMany(() => OrderItem, (item) => item.product)
