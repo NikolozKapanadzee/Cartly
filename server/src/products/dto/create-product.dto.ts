@@ -22,7 +22,10 @@ export class CreateProductDto {
   @IsString({ message: ErrorMessage.PRODUCT_DESCRIPTION_STRING })
   description?: string;
 
-  @ApiProperty({ example: 12.99, description: 'Unit price. Max 2 decimal places.' })
+  @ApiProperty({
+    example: 12.99,
+    description: 'Unit price. Max 2 decimal places.',
+  })
   @Type(() => Number)
   @IsNumber(
     { maxDecimalPlaces: 2 },
@@ -38,7 +41,7 @@ export class CreateProductDto {
   stock: number;
 
   @ApiProperty({
-    example: 'https://picsum.photos/seed/coffee-mug/400/400',
+    format: 'uri',
     description: 'Public image URL (no file upload)',
   })
   @IsString({ message: ErrorMessage.PRODUCT_IMAGE_URL_STRING })

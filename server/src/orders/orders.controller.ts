@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -18,9 +19,10 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+import { PaginationQueryDto } from '../common/pagination';
 import { ErrorResponseDto } from '../swagger/dto/error-response.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { OrderResponseDto } from './dto/order-response.dto';
+import { OrderPageDto, OrderResponseDto } from './dto/order-response.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 
@@ -47,9 +49,10 @@ export class OrdersController {
 
   @Get()
   @ApiOperation({ summary: 'List orders (newest first)' })
-  @ApiOkResponse({ type: [OrderResponseDto] })
-  findAll() {
-    return this.ordersService.findAll();
+  @ApiOkResponse({ type: OrderPageDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.ordersService.findAll(query);
   }
 
   @Get(':id')

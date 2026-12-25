@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PageMetadataDto } from '../../common/pagination';
 import { OrderStatus } from '../entities/order.entity';
 import { OrderItemResponseDto } from './order-item-response.dto';
 
@@ -20,4 +21,9 @@ export class OrderResponseDto {
 
   @ApiProperty({ type: [OrderItemResponseDto] })
   items: OrderItemResponseDto[];
+}
+
+export class OrderPageDto extends PageMetadataDto {
+  @ApiProperty({ type: [OrderResponseDto] })
+  items: OrderResponseDto[];
 }

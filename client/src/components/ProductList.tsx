@@ -1,63 +1,75 @@
-import { useEffect, useState } from 'react';
-import { getProducts } from '../api/products';
-import type { Product } from '../types/product';
-import { ProductCard } from './ProductCard';
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { getProducts } from "../api/products";
+import { ErrorMessage } from "../messages/error-messages";
+import { InfoMessage } from "../messages/info-messages";
+import type { Page } from "../types/pagination";
+import type { Product } from "../types/product";
+import { Button } from "./Button";
+import { Pagination } from "./Pagination";
+import { ProductCard } from "./ProductCard";
 
-export function ProductList() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export function ProductList({ page }: { page: number }) {
+  const [result, setResult] = useState<Page<Product> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
-    getProducts()
-      .then((data) => {
-        if (!cancelled) {
-          setProducts(data);
-        }
-      })
+    getProducts(page, controller.signal)
+      .then(setResult)
       .catch(() => {
-        if (!cancelled) {
-          setError('Could not load products. Is the API running?');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+        if (!controller.signal.aborted) setFailed(true);
       });
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [page, attempt]);
 
-  if (isLoading) {
-    return <p className="text-stone-500">Loading products…</p>;
+  if (failed) {
+    return (
+      <div
+        role="alert"
+        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800"
+      >
+        <p>{ErrorMessage.PRODUCTS_LOAD}</p>
+        <Button
+          className="mt-3"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((current) => current + 1);
+          }}
+        >
+          Retry
+        </Button>
+      </div>
+    );
   }
 
-  if (error) {
+  if (!result) {
     return (
-      <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">
-        {error}
+      <p role="status" className="text-stone-500">
+        {InfoMessage.PRODUCTS_LOADING}
       </p>
     );
   }
 
-  if (products.length === 0) {
-    return (
-      <p className="text-stone-500">
-        No products yet. Create one in Swagger or Postman.
-      </p>
-    );
+  if (page > Math.max(result.totalPages, 1)) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (result.total === 0) {
+    return <p className="text-stone-500">{InfoMessage.PRODUCTS_EMPTY}</p>;
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {result.items.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+      <Pagination page={page} totalPages={result.totalPages} />
+    </>
   );
 }

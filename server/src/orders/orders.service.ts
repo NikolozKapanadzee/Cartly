@@ -10,6 +10,7 @@ import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { Product } from '../products/entities/product.entity';
 import { ErrorMessage } from '../common/error-messages';
+import { paginate, PaginationQueryDto } from '../common/pagination';
 
 @Injectable()
 export class OrdersService {
@@ -70,8 +71,8 @@ export class OrdersService {
     });
   }
 
-  findAll() {
-    return this.dataSource.getRepository(Order).find({
+  findAll(query: PaginationQueryDto) {
+    return paginate(this.dataSource.getRepository(Order), query, {
       relations: { items: { product: true } },
       order: { id: 'DESC' },
     });

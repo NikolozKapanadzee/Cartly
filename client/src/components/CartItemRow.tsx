@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useCart } from '../cart/useCart';
+import { InfoMessage } from '../messages/info-messages';
 import type { CartItem } from '../types/cart';
 import { Button } from './Button';
 
@@ -17,7 +18,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-stone-100">
         {imageFailed ? (
           <div className="flex h-full items-center justify-center text-xs text-stone-400">
-            No image
+            {InfoMessage.IMAGE_UNAVAILABLE}
           </div>
         ) : (
           <img

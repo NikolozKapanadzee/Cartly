@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createOrder } from '../api/orders';
 import { useCart } from '../cart/useCart';
+import { InfoMessage } from '../messages/info-messages';
 import { Button } from './Button';
 
 export function CartSummary() {
@@ -36,7 +37,7 @@ export function CartSummary() {
     <aside className="h-fit rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
       <h2 className="text-lg font-semibold text-stone-900">Summary</h2>
       <div className="mt-4 flex justify-between text-sm text-stone-500">
-        <span>{itemCount} items</span>
+        <span>{InfoMessage.itemCount(itemCount)}</span>
         <span>${subtotal}</span>
       </div>
       <div className="mt-4 flex justify-between border-t border-stone-200 pt-4 text-base font-medium text-stone-900">
@@ -44,7 +45,7 @@ export function CartSummary() {
         <span>${subtotal}</span>
       </div>
       <p className="mt-4 text-sm text-stone-500">
-        Prices are checked again on the server when you place the order.
+        {InfoMessage.CHECKOUT_PRICES}
       </p>
       {error ? (
         <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">

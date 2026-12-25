@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -19,9 +20,10 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+import { PaginationQueryDto } from '../common/pagination';
 import { ErrorResponseDto } from '../swagger/dto/error-response.dto';
 import { CreateProductDto } from './dto/create-product.dto';
-import { ProductResponseDto } from './dto/product-response.dto';
+import { ProductPageDto, ProductResponseDto } from './dto/product-response.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductsService } from './products.service';
 
@@ -39,10 +41,11 @@ export class ProductsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List all products' })
-  @ApiOkResponse({ type: [ProductResponseDto] })
-  findAll() {
-    return this.productsService.findAll();
+  @ApiOperation({ summary: 'List products by ID (oldest first)' })
+  @ApiOkResponse({ type: ProductPageDto })
+  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.productsService.findAll(query);
   }
 
   @Get(':id')

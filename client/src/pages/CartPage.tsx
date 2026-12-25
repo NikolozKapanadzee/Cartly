@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { CartItemRow } from '../components/CartItemRow';
 import { CartSummary } from '../components/CartSummary';
 import { useCart } from '../cart/useCart';
+import { InfoMessage } from '../messages/info-messages';
 
 export function CartPage() {
   const { items } = useCart();
@@ -11,7 +12,7 @@ export function CartPage() {
       <>
         <h1 className="mb-2 text-3xl font-semibold text-stone-900">Cart</h1>
         <p className="text-stone-500">
-          Your cart is empty.{' '}
+          {InfoMessage.CART_EMPTY}{' '}
           <Link to="/" className="text-stone-900 underline">
             Browse products
           </Link>
