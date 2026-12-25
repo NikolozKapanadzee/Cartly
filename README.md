@@ -17,8 +17,8 @@ docker compose up -d --build --wait
 
 Docker builds the React app and serves it through NGINX, which forwards
 `/api/` requests to NestJS. No local Node installation or `.env` files are
-needed. A fresh database is empty. Use Swagger or Postman to add products
-with `POST /products`.
+needed. A fresh database is empty. Add products with `POST /products` in
+Swagger or use the [Postman collection](#try-the-api-with-postman) below.
 
 Run `docker compose logs -f server` to inspect API logs. After code changes,
 rerun the startup command to rebuild. `docker compose down` stops the stack
@@ -27,6 +27,25 @@ and keeps products and orders in the `postgres_data` volume.
 For port conflicts, set `CARTLY_CLIENT_PORT`, `CARTLY_API_PORT`, or
 `CARTLY_DB_PORT` in your shell before starting Compose. These change only
 the host ports. The default credentials below are for local development.
+
+### Try the API with Postman
+
+1. In Postman, choose **Import** and select
+   [Cartly.postman_collection.json](postman/Cartly.postman_collection.json).
+2. The collection variable `baseUrl` defaults to `http://localhost:3000`.
+   If you changed the API port, update this value without a trailing slash.
+3. To load sample data, select **Populate Database → Run folder**. Run all
+   requests in order, once. This adds nine products only if the catalog is
+   empty. Refresh the storefront to see both pages.
+
+Run the other folders separately, in their listed request order:
+
+- **Products** lists two pages, then creates, reads, updates and deletes a
+  temporary product using the ID returned by the API.
+- **Orders** places a real order for one available item, reads it back and
+  lists orders. **Running this folder or the whole collection reduces stock.**
+- **Validation** checks expected `400` and `404` responses, including invalid
+  quantities, insufficient stock and client-supplied prices.
 
 ### Connect with TablePlus
 
