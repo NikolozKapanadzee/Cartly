@@ -1,18 +1,15 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
-  ApiExcludeEndpoint,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -23,7 +20,6 @@ import { PaginationQueryDto } from '../common/pagination';
 import { ErrorResponseDto } from '../swagger/dto/error-response.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrderPageDto, OrderResponseDto } from './dto/order-response.dto';
-import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 
 @ApiTags('Orders')
@@ -62,20 +58,5 @@ export class OrdersController {
   @ApiNotFoundResponse({ type: ErrorResponseDto })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.ordersService.findOne(id);
-  }
-
-  @Patch(':id')
-  @ApiExcludeEndpoint()
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() updateOrderDto: UpdateOrderDto,
-  ) {
-    return this.ordersService.update(id, updateOrderDto);
-  }
-
-  @Delete(':id')
-  @ApiExcludeEndpoint()
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.ordersService.remove(id);
   }
 }

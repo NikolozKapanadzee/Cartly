@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { ErrorMessage } from '../common/error-messages';
+import { Product } from '../products/entities/product.entity';
 import { OrderStatus } from './entities/order.entity';
 import { OrdersService } from './orders.service';
 
@@ -17,20 +18,19 @@ describe('OrdersService', () => {
 
   const manager = {
     findOne: jest.fn(),
-    save: jest.fn(async (value) => value),
-    create: jest.fn((_entity, data) => data),
+    save: jest.fn((value: object) => Promise.resolve(value)),
+    create: jest.fn((_entity: unknown, data: object) => data),
   };
 
   const dataSource = {
-    transaction: jest.fn((work) => work(manager)),
+    transaction: jest.fn((work: (em: typeof manager) => Promise<unknown>) =>
+      work(manager),
+    ),
     getRepository: jest.fn(),
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    dataSource.transaction.mockImplementation((work) => work(manager));
-    manager.save.mockImplementation(async (value) => value);
-    manager.create.mockImplementation((_entity, data) => data);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -80,6 +80,28 @@ describe('OrdersService', () => {
     expect(manager.save).toHaveBeenCalledWith(
       expect.objectContaining({ id: 1, stock: 8 }),
     );
+  });
+
+  it('locks products by ascending ID without rearranging the submitted cart', async () => {
+    const items = [
+      { productId: 10, quantity: 1 },
+      { productId: 2, quantity: 1 },
+    ];
+    manager.findOne
+      .mockResolvedValueOnce({ ...mug, id: 2 })
+      .mockResolvedValueOnce({ ...mug, id: 10 });
+
+    await service.create({ items });
+
+    expect(manager.findOne).toHaveBeenNthCalledWith(1, Product, {
+      where: { id: 2 },
+      lock: { mode: 'pessimistic_write' },
+    });
+    expect(manager.findOne).toHaveBeenNthCalledWith(2, Product, {
+      where: { id: 10 },
+      lock: { mode: 'pessimistic_write' },
+    });
+    expect(items.map((item) => item.productId)).toEqual([10, 2]);
   });
 
   it('rejects orders that exceed stock', async () => {

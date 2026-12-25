@@ -9,7 +9,7 @@ type CartItemRowProps = {
 };
 
 export function CartItemRow({ item }: CartItemRowProps) {
-  const { setQuantity, removeItem } = useCart();
+  const { setQuantity, removeItem, isSubmitting } = useCart();
   const [imageFailed, setImageFailed] = useState(false);
   const lineTotal = (Number(item.price) * item.quantity).toFixed(2);
 
@@ -38,6 +38,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
           <div className="flex items-center rounded-lg border border-stone-200">
             <Button
               variant="secondary"
+              disabled={isSubmitting}
               onClick={() => setQuantity(item.productId, item.quantity - 1)}
               aria-label={`Decrease ${item.name}`}
             >
@@ -47,14 +48,20 @@ export function CartItemRow({ item }: CartItemRowProps) {
             <Button
               variant="secondary"
               onClick={() => setQuantity(item.productId, item.quantity + 1)}
-              disabled={item.quantity >= item.stock}
+              disabled={isSubmitting || item.quantity >= item.stock}
               aria-label={`Increase ${item.name}`}
             >
               +
             </Button>
           </div>
-          <p className="w-20 text-right font-medium text-stone-900">${lineTotal}</p>
-          <Button variant="danger" onClick={() => removeItem(item.productId)}>
+          <p className="w-20 text-right font-medium text-stone-900">
+            ${lineTotal}
+          </p>
+          <Button
+            variant="danger"
+            disabled={isSubmitting}
+            onClick={() => removeItem(item.productId)}
+          >
             Remove
           </Button>
         </div>

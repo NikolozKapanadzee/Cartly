@@ -10,7 +10,7 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { items, addProduct } = useCart();
+  const { items, addProduct, isSubmitting } = useCart();
   const [imageFailed, setImageFailed] = useState(false);
   const inCart = items.find((item) => item.productId === product.id);
   const outOfStock = product.stock === 0;
@@ -46,7 +46,9 @@ export function ProductCard({ product }: ProductCardProps) {
           <p
             className={`text-sm ${outOfStock ? 'text-red-600' : 'text-stone-500'}`}
           >
-            {outOfStock ? InfoMessage.OUT_OF_STOCK : InfoMessage.inStock(product.stock)}
+            {outOfStock
+              ? InfoMessage.OUT_OF_STOCK
+              : InfoMessage.inStock(product.stock)}
           </p>
         </div>
         <span role="status" className="sr-only">
@@ -55,7 +57,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <Button
           className="mt-3"
           onClick={() => addProduct(product)}
-          disabled={outOfStock || atMax}
+          disabled={isSubmitting || outOfStock || atMax}
         >
           {outOfStock
             ? InfoMessage.OUT_OF_STOCK

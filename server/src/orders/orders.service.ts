@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { UpdateOrderDto } from './dto/update-order.dto';
 import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { Product } from '../products/entities/product.entity';
@@ -17,10 +16,13 @@ export class OrdersService {
   constructor(private readonly dataSource: DataSource) {}
 
   create(createOrderDto: CreateOrderDto) {
-    const items = createOrderDto.items ?? [];
+    const items = [...(createOrderDto.items ?? [])];
     if (items.length === 0) {
       throw new BadRequestException(ErrorMessage.ORDER_ITEMS_MIN);
     }
+
+    // Acquire row locks in the same order even when carts list products differently.
+    items.sort((a, b) => a.productId - b.productId);
 
     return this.dataSource.transaction(async (manager) => {
       const orderItems: OrderItem[] = [];
@@ -87,13 +89,5 @@ export class OrdersService {
       throw new NotFoundException(ErrorMessage.orderNotFound(id));
     }
     return order;
-  }
-
-  update(id: number, updateOrderDto: UpdateOrderDto) {
-    return `This action updates a #${id} order`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} order`;
   }
 }

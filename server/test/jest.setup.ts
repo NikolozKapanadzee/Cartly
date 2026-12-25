@@ -24,7 +24,6 @@ jest.mock('@nestjs/swagger', () => ({
   ApiBadRequestResponse: () => () => undefined,
   ApiNotFoundResponse: () => () => undefined,
   ApiParam: () => () => undefined,
-  ApiExcludeEndpoint: () => () => undefined,
   PartialType: (dto: unknown) => dto,
   DocumentBuilder: class {},
   SwaggerModule: { createDocument: jest.fn(), setup: jest.fn() },

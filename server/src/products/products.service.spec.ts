@@ -8,8 +8,8 @@ describe('ProductsService', () => {
   const repository = {
     findAndCount: jest.fn(),
     findOneBy: jest.fn(),
-    create: jest.fn((value) => value),
-    save: jest.fn(async (value) => value),
+    create: jest.fn((value: Partial<Product>) => value),
+    save: jest.fn((value: Partial<Product>) => Promise.resolve(value)),
     remove: jest.fn(),
   };
 
