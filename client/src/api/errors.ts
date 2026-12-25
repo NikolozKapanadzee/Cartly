@@ -8,11 +8,15 @@ export async function readApiError(
       return fallback;
     }
     const { message } = body;
-    if (typeof message === 'string' && message.length > 0) {
+    if (typeof message === 'string' && message.trim()) {
       return message;
     }
-    if (Array.isArray(message) && message.length > 0) {
-      return message.filter((item) => typeof item === 'string').join(', ');
+    if (Array.isArray(message)) {
+      return (
+        message
+          .filter((item) => typeof item === 'string' && item.trim())
+          .join(', ') || fallback
+      );
     }
   } catch {
     return fallback;

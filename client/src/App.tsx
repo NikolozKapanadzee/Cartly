@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { CartProvider } from './cart/CartContext';
+import { CartProvider } from './cart/CartProvider';
 import { AppLayout } from './layout/AppLayout';
 import { CartPage } from './pages/CartPage';
 import { CatalogPage } from './pages/CatalogPage';

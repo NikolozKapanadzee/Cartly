@@ -2,8 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
 import { App } from 'supertest/types';
-import { AppController } from './../src/app.controller';
-import { AppService } from './../src/app.service';
+import { AppController } from '../src/app.controller';
 
 describe('App (e2e)', () => {
   let app: INestApplication<App>;
@@ -11,7 +10,6 @@ describe('App (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
-      providers: [AppService],
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -22,10 +20,7 @@ describe('App (e2e)', () => {
     await app.close();
   });
 
-  it('GET / returns Hello World', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  it('GET / reports API liveness', () => {
+    return request(app.getHttpServer()).get('/').expect(200, { status: 'ok' });
   });
 });

@@ -1,35 +1,25 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createOrder } from '../api/orders';
 import { useCart } from '../cart/useCart';
+import { ErrorMessage } from '../messages/error-messages';
 import { InfoMessage } from '../messages/info-messages';
 import { Button } from './Button';
 
 export function CartSummary() {
-  const { items, itemCount, subtotal, clearCart } = useCart();
+  const { itemCount, subtotal, isSubmitting, checkout } = useCart();
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function placeOrder() {
-    setIsSubmitting(true);
     setError(null);
 
     try {
-      const order = await createOrder({
-        items: items.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-        })),
-      });
-      clearCart();
-      navigate(`/orders/${order.id}`);
+      const order = await checkout();
+      if (order) navigate(`/orders/${order.id}`);
     } catch (reason: unknown) {
       setError(
-        reason instanceof Error ? reason.message : 'Could not place order',
+        reason instanceof Error ? reason.message : ErrorMessage.ORDER_CREATE,
       );
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
@@ -48,18 +38,19 @@ export function CartSummary() {
         {InfoMessage.CHECKOUT_PRICES}
       </p>
       {error ? (
-        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
           {error}
         </p>
       ) : null}
       <Button
         className="mt-6 w-full"
-        onClick={() => {
-          void placeOrder();
-        }}
-        disabled={isSubmitting || items.length === 0}
+        onClick={placeOrder}
+        disabled={isSubmitting || itemCount === 0}
       >
-        {isSubmitting ? 'Placing order…' : 'Place order'}
+        {isSubmitting ? InfoMessage.PLACING_ORDER : InfoMessage.PLACE_ORDER}
       </Button>
     </aside>
   );
