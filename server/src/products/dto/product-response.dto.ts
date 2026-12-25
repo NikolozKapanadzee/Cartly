@@ -19,6 +19,6 @@ export class ProductResponseDto {
   @ApiProperty({ example: 20 })
   stock: number;
 
-  @ApiProperty({ example: 'https://picsum.photos/id/30/400/400' })
+  @ApiProperty({ example: 'https://picsum.photos/seed/coffee-mug/400/400' })
   imageUrl: string;
 }

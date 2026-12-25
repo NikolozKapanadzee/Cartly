@@ -38,7 +38,7 @@ export class CreateProductDto {
   stock: number;
 
   @ApiProperty({
-    example: 'https://picsum.photos/id/30/400/400',
+    example: 'https://picsum.photos/seed/coffee-mug/400/400',
     description: 'Public image URL (no file upload)',
   })
   @IsString({ message: ErrorMessage.PRODUCT_IMAGE_URL_STRING })

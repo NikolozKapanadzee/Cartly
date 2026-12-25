@@ -19,6 +19,7 @@ describe('ProductsService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     repository.count.mockResolvedValue(1);
+    repository.find.mockResolvedValue([]);
     service = new ProductsService(
       repository as unknown as Repository<Product>,
     );
@@ -48,6 +49,21 @@ describe('ProductsService', () => {
       imageUrl: 'https://picsum.photos/id/30/400/400',
     });
     expect(repository.save).toHaveBeenCalled();
+  });
+
+  it('rewrites random picsum urls to stable seed urls', async () => {
+    repository.find.mockResolvedValue([
+      { id: 1, imageUrl: 'https://picsum.photos/400/400' },
+      { id: 2, imageUrl: 'https://picsum.photos/seed/coffee-mug/400/400' },
+    ]);
+
+    await service.onModuleInit();
+
+    expect(repository.save).toHaveBeenCalledTimes(1);
+    expect(repository.save).toHaveBeenCalledWith({
+      id: 1,
+      imageUrl: 'https://picsum.photos/seed/product-1/400/400',
+    });
   });
 
   it('throws when a product is missing', async () => {

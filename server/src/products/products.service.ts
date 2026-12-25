@@ -12,28 +12,28 @@ const SEED_PRODUCTS: CreateProductDto[] = [
     description: 'Ceramic mug, 350ml',
     price: 12.99,
     stock: 20,
-    imageUrl: 'https://picsum.photos/id/30/400/400',
+    imageUrl: 'https://picsum.photos/seed/coffee-mug/400/400',
   },
   {
     name: 'T-Shirt',
     description: 'Unisex cotton tee',
     price: 24.5,
     stock: 15,
-    imageUrl: 'https://picsum.photos/id/1011/400/400',
+    imageUrl: 'https://picsum.photos/seed/t-shirt/400/400',
   },
   {
     name: 'Sticker Pack',
     description: 'Set of 8 vinyl stickers',
     price: 4.99,
     stock: 50,
-    imageUrl: 'https://picsum.photos/id/20/400/400',
+    imageUrl: 'https://picsum.photos/seed/sticker-pack/400/400',
   },
   {
     name: 'Notebook',
     description: 'A5 dotted notebook',
     price: 9,
     stock: 8,
-    imageUrl: 'https://picsum.photos/id/24/400/400',
+    imageUrl: 'https://picsum.photos/seed/notebook/400/400',
   },
 ];
 
@@ -50,6 +50,32 @@ export class ProductsService implements OnModuleInit {
       await this.productsRepository.save(
         SEED_PRODUCTS.map((product) => this.toProduct(product)),
       );
+    }
+    await this.stabilizeImageUrls();
+  }
+
+  private isUnstablePicsumUrl(url: string): boolean {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname !== 'picsum.photos') {
+        return false;
+      }
+      return (
+        !parsed.pathname.includes('/seed/') && !parsed.pathname.includes('/id/')
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  private async stabilizeImageUrls() {
+    const products = await this.productsRepository.find();
+    for (const product of products) {
+      if (!this.isUnstablePicsumUrl(product.imageUrl)) {
+        continue;
+      }
+      product.imageUrl = `https://picsum.photos/seed/product-${product.id}/400/400`;
+      await this.productsRepository.save(product);
     }
   }
 
