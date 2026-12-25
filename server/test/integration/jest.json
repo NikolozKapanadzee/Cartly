@@ -1,0 +1,6 @@
+{
+  "preset": "ts-jest",
+  "testEnvironment": "node",
+  "testRegex": "\\.integration-spec\\.ts$",
+  "testTimeout": 15000
+}
